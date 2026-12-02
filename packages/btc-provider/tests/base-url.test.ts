@@ -46,6 +46,16 @@ describe("baseUrl", () => {
     expect(urls).toEqual(["http://localhost:3002/api/blocks/tip/height"]);
   });
 
+  test("drops surrounding whitespace", async () => {
+    const { urls, fetch } = answering("1");
+    const api = new BitcoinAPI("regtest", undefined, {
+      fetch,
+      baseUrl: "  http://localhost:3002/api/  ",
+    });
+    await api.getBlockHeight();
+    expect(urls).toEqual(["http://localhost:3002/api/blocks/tip/height"]);
+  });
+
   test("ignores the providers argument and never falls back", async () => {
     const { urls, fetch } = answering("down", 503);
     const onFallback = vi.fn();
@@ -80,6 +90,8 @@ describe("baseUrl", () => {
     ["ftp://example.com/api", "must be an http or https URL"],
     ["http://example.com/api?key=1", "must not have a query or fragment"],
     ["http://example.com/api#x", "must not have a query or fragment"],
+    ["http://example.com/api?", "must not have a query or fragment"],
+    ["http://example.com/api#", "must not have a query or fragment"],
   ])("rejects %s", (baseUrl, message) => {
     expect(() => new BitcoinAPI("regtest", undefined, { baseUrl })).toThrow(
       message

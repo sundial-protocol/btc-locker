@@ -238,8 +238,9 @@ function isProviderFailure(error: BitcoinAPIError): boolean {
 }
 
 /**
- * Check a `baseUrl` and drop its trailing slashes, since endpoints start with
- * one.
+ * Check a `baseUrl` and return it as the URL parser writes it (surrounding
+ * whitespace gone, scheme and host in lower case), without trailing slashes,
+ * since endpoints start with one.
  */
 function normalizeBaseUrl(baseUrl: string): string {
   let url: URL;
@@ -251,10 +252,14 @@ function normalizeBaseUrl(baseUrl: string): string {
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     throw new Error(`baseUrl '${baseUrl}' must be an http or https URL.`);
   }
-  if (url.search || url.hash) {
+  // A bare "?" or "#" at the end leaves `search` and `hash` empty but would
+  // still turn the endpoints into a query or fragment. The parser
+  // percent-encodes both characters everywhere else, so any left in `href`
+  // are delimiters.
+  if (/[?#]/.test(url.href)) {
     throw new Error(`baseUrl '${baseUrl}' must not have a query or fragment.`);
   }
-  return baseUrl.replace(/\/+$/, "");
+  return url.href.replace(/\/+$/, "");
 }
 
 /** What nodes answer when asked to broadcast a transaction they already have. */
