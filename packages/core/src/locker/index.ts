@@ -17,7 +17,11 @@ import {
   FundingTransactionParams,
 } from "./transactions/index.js";
 import { KeyPair, ScriptInfo } from "../types.js";
-import { NETWORKS, type NetworkType } from "../utils/network.js";
+import {
+  NETWORKS,
+  resolveNetwork,
+  type NetworkType,
+} from "../utils/network.js";
 import BitcoinAPI from "../bitcoin-api.js";
 import { DistributionParams } from "../index.js";
 
@@ -26,14 +30,15 @@ import { DistributionParams } from "../index.js";
  * @class BTCLocker
  * @description Main interface class that combines all BTC Locker functionality in a single class
  * while maintaining backward compatibility with the original monolithic implementation
- * @param {string|Object} [network] - Bitcoin network ('bitcoin', 'testnet', 'regtest') or network object
+ * @param {string|Object} [network] - Bitcoin network ('bitcoin', 'testnet', 'regtest') or network
+ * object; testnet when omitted. Any other name throws.
  * @example
  * // Using string network name
  * const locker = new BTCLocker('testnet');
  * await locker.init();
  *
  * // Using network object
- * const locker = new BTCLocker(bitcoin.networks.testnet);
+ * const locker = new BTCLocker(NETWORKS.testnet);
  * await locker.init();
  */
 export class BTCLocker extends BTCLockerCore {
@@ -42,15 +47,7 @@ export class BTCLocker extends BTCLockerCore {
   public readonly scriptManager: ScriptManager;
 
   constructor(network?: NetworkType | string, api?: BitcoinAPI) {
-    if (typeof network === "string" && NETWORKS[network]) {
-      network = NETWORKS[network];
-    } else if (!network) {
-      network = NETWORKS.testnet;
-    } else if (typeof network === "object" && network.info && network.name) {
-      // network is already a NetworkType object, use it as-is
-    } else {
-      throw new Error(`Unknown network: ${network}`);
-    }
+    network = network == null ? NETWORKS.testnet : resolveNetwork(network);
 
     super(network, api);
 

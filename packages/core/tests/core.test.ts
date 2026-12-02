@@ -43,6 +43,17 @@ describe("BTCLockerCore", () => {
       expect(core.network).toEqual(bitcoin.networks.testnet);
     });
 
+    test("should accept a network name", () => {
+      const core = new BTCLockerCore("testnet");
+      expect(core.network).toEqual(bitcoin.networks.testnet);
+    });
+
+    test("should throw for an unknown network name", () => {
+      expect(() => new BTCLockerCore("mainnet")).toThrow(
+        "Unknown network: mainnet",
+      );
+    });
+
     test("should throw for regtest (unsupported by API)", () => {
       expect(() => new BTCLockerCore(NETWORKS.regtest)).toThrow(
         "Regtest network is not supported",

@@ -14,7 +14,7 @@ import inquirer from "inquirer";
 import chalk from "chalk";
 import { ScriptUtils } from "@sundial-protocol/btc-locker";
 import BitcoinAPI from "@sundial-protocol/btc-locker/bitcoin-api";
-import { NETWORKS } from "@sundial-protocol/btc-locker/utils/network";
+import { resolveNetwork as resolveNetworkName } from "@sundial-protocol/btc-locker/utils/network";
 import {
   ETCH_COMMIT_CONFIRMATIONS,
   Solstice,
@@ -31,7 +31,8 @@ import { initLocker, displayResult } from "./shared.js";
 function resolveNetwork(parentOptions) {
   const networkName =
     parentOptions.network === "mainnet" ? "bitcoin" : parentOptions.network;
-  const networkType = NETWORKS[networkName] || NETWORKS.testnet;
+  // An unknown name throws instead of falling back to testnet.
+  const networkType = resolveNetworkName(networkName);
   return {
     networkName,
     network: networkType.info,

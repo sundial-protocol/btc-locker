@@ -41,7 +41,7 @@ export type {
 
 // Export NetworkType from utils/network
 export type { NetworkType } from "./utils/network.js";
-export { NETWORKS } from "./utils/network.js";
+export { NETWORKS, resolveNetwork } from "./utils/network.js";
 export { FeePriorities } from "./utils/fees.js";
 export { TxType, packMetadata, unpackMetadata } from "./utils/metadata.js";
 
@@ -81,11 +81,12 @@ export type {
   ChainTip,
 } from "./bitcoin-api.js";
 
-import { NETWORKS } from "./utils/network.js";
+import { resolveNetwork } from "./utils/network.js";
 
 /**
  * Factory function to create an initialized BTCLocker instance
- * @param network - Network ('bitcoin', 'testnet', 'regtest')
+ * @param network - Network ('bitcoin', 'testnet', 'regtest'). Any other name
+ * throws; Bitcoin mainnet is 'bitcoin'.
  * @param api - Optional pre-configured BitcoinAPI instance
  * @returns Initialized BTCLocker instance
  * @example
@@ -100,8 +101,7 @@ export async function createBTCLocker(
   network: string = "testnet",
   api?: BitcoinAPI,
 ): Promise<BTCLocker> {
-  const networkType = NETWORKS[network] || NETWORKS.testnet;
-  const locker = new BTCLocker(networkType, api);
+  const locker = new BTCLocker(resolveNetwork(network), api);
   await locker.init();
   return locker;
 }

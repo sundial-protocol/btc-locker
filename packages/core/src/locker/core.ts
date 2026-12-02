@@ -7,7 +7,7 @@ import { BIP32Factory } from "bip32";
 import { ECPairFactory } from "ecpair";
 import tinysecp from "@bitcoinerlab/secp256k1";
 import type { ECCLib, InitializedECC } from "../types.js";
-import { NetworkType, NETWORKS } from "../utils/network.js";
+import { NetworkType, NETWORKS, resolveNetwork } from "../utils/network.js";
 import BitcoinAPI from "../bitcoin-api.js";
 
 /** Shared context for transaction-building functions */
@@ -102,7 +102,8 @@ export class BTCLockerCore {
 
   /**
    * Create a new BTCLockerCore instance
-   * @param network - Bitcoin network ('bitcoin', 'testnet', 'regtest') or network object
+   * @param network - Bitcoin network ('bitcoin', 'testnet', 'regtest') or network object.
+   * Any other name throws.
    * @param api - Optional BitcoinAPI instance (will create default if not provided)
    * @example
    * // Using string network name
@@ -111,10 +112,14 @@ export class BTCLockerCore {
    *
    * // Using network object with custom API
    * const api = new BitcoinAPI('testnet', 'mempool');
-   * const core = new BTCLockerCore(bitcoin.networks.testnet, api);
+   * const core = new BTCLockerCore(NETWORKS.testnet, api);
    * await core.init();
    */
-  constructor(network: NetworkType = NETWORKS.bitcoin, api?: BitcoinAPI) {
+  constructor(
+    network: NetworkType | string = NETWORKS.bitcoin,
+    api?: BitcoinAPI,
+  ) {
+    network = resolveNetwork(network);
     this.network = network.info;
 
     // Initialize API with network type

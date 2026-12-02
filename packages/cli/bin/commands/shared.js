@@ -3,7 +3,7 @@
  */
 
 import chalk from "chalk";
-import { createBTCLocker, BitcoinAPI, NETWORKS } from "@sundial-protocol/btc-locker";
+import { createBTCLocker, BitcoinAPI, resolveNetwork } from "@sundial-protocol/btc-locker";
 
 /**
  * Initialize BTCLocker instance based on network option
@@ -13,7 +13,8 @@ export async function initLocker(options) {
   // Convert 'mainnet' to 'bitcoin' for consistency with NetworkType names
   const networkName =
     options.network === "mainnet" ? "bitcoin" : options.network;
-  const networkType = NETWORKS[networkName] || NETWORKS.testnet;
+  // An unknown name throws instead of falling back to testnet.
+  const networkType = resolveNetwork(networkName);
   const api = new BitcoinAPI(networkType);
   return await createBTCLocker(networkName, api);
 }
