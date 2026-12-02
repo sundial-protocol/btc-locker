@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
 import * as bitcoin from "bitcoinjs-lib";
-import { NETWORKS } from "../src/utils/network";
+import { NETWORKS, resolveNetwork } from "../src/utils/network";
 
 describe("NETWORKS", () => {
   test.each(["bitcoin", "testnet", "regtest"] as const)(
@@ -27,5 +27,32 @@ describe("NETWORKS", () => {
       const theirs = bitcoin.payments.p2wpkh({ pubkey, network: bitcoin.networks[name] });
       expect(ours.address).toBe(theirs.address);
     }
+  });
+});
+
+describe("resolveNetwork", () => {
+  test.each(["bitcoin", "testnet", "regtest"] as const)(
+    "resolves the name %s",
+    (name) => {
+      expect(resolveNetwork(name)).toBe(NETWORKS[name]);
+    },
+  );
+
+  test("returns a network object as it is", () => {
+    expect(resolveNetwork(NETWORKS.testnet)).toBe(NETWORKS.testnet);
+  });
+
+  // LOCKER-6: "mainnet" used to fall back to testnet in createBTCLocker.
+  test.each(["mainnet", "testnet4", "Bitcoin", "", "constructor", "toString"])(
+    "throws for the unknown name %j instead of falling back",
+    (name) => {
+      expect(() => resolveNetwork(name)).toThrow(
+        `Unknown network: ${name}. Use bitcoin, testnet, regtest`,
+      );
+    },
+  );
+
+  test("throws for something that is neither a name nor a network", () => {
+    expect(() => resolveNetwork({} as never)).toThrow("Unknown network");
   });
 });

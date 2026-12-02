@@ -79,6 +79,18 @@ describe("src/index.ts exports", () => {
     expect(locker).toBeInstanceOf(BTCLocker);
   });
 
+  test("createBTCLocker uses mainnet for 'bitcoin'", async () => {
+    const locker = await createBTCLocker("bitcoin");
+    expect(locker.network).toEqual(NETWORKS.bitcoin.info);
+  });
+
+  test("createBTCLocker rejects an unknown network name", async () => {
+    // It used to return a testnet locker for "mainnet" (LOCKER-6).
+    await expect(createBTCLocker("mainnet")).rejects.toThrow(
+      "Unknown network: mainnet",
+    );
+  });
+
   test("should export default object with all members", () => {
     expect(defaultExport).toBeDefined();
     expect(defaultExport.BTCLocker).toBeDefined();
