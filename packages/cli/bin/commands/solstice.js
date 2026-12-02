@@ -248,10 +248,12 @@ export async function signAndBroadcast(ctx, psbtBase64, fromKey) {
 // ── handlers ─────────────────────────────────────────────────────────────────
 
 async function handleEtch(cmd, parentOptions) {
-  const { networkName, network, solstice } = resolveNetwork(parentOptions);
   const r = makeReporter(parentOptions);
 
   try {
+    // Inside the try, so an unknown network is reported like any other error,
+    // in the JSON document under --json.
+    const { networkName, network, solstice } = resolveNetwork(parentOptions);
     const locker = await initLocker(parentOptions);
     const ctx = { solstice, locker };
 
@@ -463,10 +465,12 @@ async function handleEtch(cmd, parentOptions) {
 }
 
 async function handleSwap(cmd, parentOptions) {
-  const { networkName, network, solstice } = resolveNetwork(parentOptions);
   const r = makeReporter(parentOptions);
 
   try {
+    // Inside the try, so an unknown network is reported like any other error,
+    // in the JSON document under --json.
+    const { networkName, network, solstice } = resolveNetwork(parentOptions);
     const locker = await initLocker(parentOptions);
 
     let runeId = cmd.runeId;
